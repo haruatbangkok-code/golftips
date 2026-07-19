@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ゴルフノート</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ゴルフノート">
+<meta name="theme-color" content="#24704A">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2324704A'/%3E%3Ctext x='90' y='128' font-size='104' text-anchor='middle'%3E%E2%9B%B3%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%B3%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#16281E;
+    --ink-soft:#4A574E;
+    --paper:#E9ECE3;
+    --card:#FCFCFA;
+    --fairway:#24704A;
+    --fairway-deep:#16482F;
+    --rough:#7E8A5E;
+    --flag:#BC4632;
+    --sky:#3E6E86;
+    --sand:#C1993F;
+    --putt:#6B6F63;
+    --other:#AEB2A7;
+    --rule:#D3D7C9;
+    --rule-strong:#C0C5B6;
+    --good:#3E8E5F;
+    --shadow:0 1px 2px rgba(22,40,30,.06),0 6px 20px rgba(22,40,30,.05);
+    --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
+    --sans:"Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    font-size:15px;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom,0px))}
+
+  /* header */
+  header.app{
+    position:sticky;top:0;z-index:40;
+    background:rgba(233,236,227,.92);
+    backdrop-filter:saturate(1.1) blur(8px);
+    border-bottom:1px solid var(--rule);
+    padding-top:env(safe-area-inset-top,0px);
+  }
+  .head-inner{max-width:780px;margin:0 auto;padding:14px 16px 0}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .flagmark{color:var(--flag);font-size:15px;line-height:1;transform:translateY(-1px)}
+  .brand h1{
+    font-size:17px;margin:0;font-weight:800;letter-spacing:.02em;
+  }
+  .brand .sub{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.04em}
+  nav.tabs{display:flex;gap:2px;margin-top:12px}
+  nav.tabs button{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    font-family:var(--sans);font-size:13.5px;font-weight:700;color:var(--ink-soft);
+    padding:9px 12px 11px;border-bottom:2.5px solid transparent;
+    letter-spacing:.02em;
+  }
+  nav.tabs button.on{color:var(--fairway-deep);border-color:var(--fairway)}
+  nav.tabs button:hover{color:var(--ink)}
+
+  /* sections & cards */
+  main{padding-top:20px}
+  .eyebrow{
+    display:flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;
+  }
+  .eyebrow::before{content:"";width:10px;height:2px;background:var(--fairway);display:inline-block}
+  .card{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:18px;margin-bottom:16px;
+  }
+  h2.blk{font-size:15px;margin:0 0 4px;font-weight:800}
+  .muted{color:var(--ink-soft)}
+  .tiny{font-size:12px}
+  label.fld{display:block;margin:0 0 14px}
+  label.fld > span{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:5px;letter-spacing:.02em}
+  input[type=text],input[type=date],input[type=number],select,textarea{
+    width:100%;font-family:var(--sans);font-size:14.5px;color:var(--ink);
+    background:#fff;border:1px solid var(--rule-strong);border-radius:9px;
+    padding:9px 11px;transition:border-color .12s,box-shadow .12s;
+  }
+  input[type=number]{font-family:var(--mono)}
+  input:focus,select:focus,textarea:focus{
+    outline:none;border-color:var(--fairway);box-shadow:0 0 0 3px rgba(36,112,74,.14);
+  }
+  textarea{resize:vertical;min-height:60px;line-height:1.55}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row > *{flex:1;min-width:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+  /* chips */
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{
+    appearance:none;border:1px solid var(--rule-strong);background:#fff;cursor:pointer;
+    border-radius:999px;padding:6px 13px;font-size:13px;font-family:var(--sans);color:var(--ink-soft);
+    font-weight:700;transition:all .12s;
+  }
+  .chip:hover{border-color:var(--fairway)}
+  .chip.on{background:var(--fairway);border-color:var(--fairway);color:#fff}
+
+  /* buttons */
+  .btn{
+    appearance:none;cursor:pointer;font-family:var(--sans);font-weight:800;font-size:14px;
+    border-radius:9px;padding:11px 16px;border:1px solid transparent;letter-spacing:.02em;
+    transition:transform .06s,background .12s,border-color .12s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--fairway);color:#fff}
+  .btn.primary:hover{background:var(--fairway-deep)}
+  .btn.ghost{background:transparent;border-color:var(--rule-strong);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--fairway);color:var(--fairway-deep)}
+  .btn.danger{background:transparent;border-color:var(--flag);color:var(--flag)}
+  .btn.danger:hover{background:var(--flag);color:#fff}
+  .btn.sm{padding:7px 12px;font-size:13px}
+  .btn.block{width:100%}
+  .btn-x{appearance:none;border:0;background:transparent;cursor:pointer;color:var(--other);font-size:18px;line-height:1;padding:2px 6px;border-radius:6px}
+  .btn-x:hover{color:var(--flag);background:rgba(188,70,46,.08)}
+
+  /* repeatable rows */
+  .sub-row{
+    display:grid;gap:8px;align-items:start;padding:10px;margin-bottom:8px;
+    background:#fbfcf9;border:1px solid var(--rule);border-radius:10px;
+  }
+  .sub-row.focus-row{grid-template-columns:1fr auto}
+  .sub-row.miss-row{grid-template-columns:1fr}
+  .miss-selects{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .row-head{display:flex;align-items:center;gap:8px}
+  .row-head .lead{flex:1}
+  .effect-seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:8px;overflow:hidden}
+  .effect-seg button{
+    appearance:none;border:0;border-left:1px solid var(--rule);background:#fff;cursor:pointer;
+    font-family:var(--mono);font-size:14px;font-weight:700;color:var(--ink-soft);padding:7px 10px;min-width:34px;
+  }
+  .effect-seg button:first-child{border-left:0}
+  .effect-seg button.on{background:var(--fairway);color:#fff}
+
+  .addline{margin-top:2px}
+  .addline .btn{width:100%;border-style:dashed}
+
+  .sticky-save{
+    position:sticky;bottom:14px;margin-top:6px;
+  }
+
+  /* history */
+  .hist-item{
+    display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;
+    padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);
+    box-shadow:var(--shadow);margin-bottom:10px;cursor:pointer;transition:border-color .12s;
+  }
+  .hist-item:hover{border-color:var(--fairway)}
+  .hist-score{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .hist-date{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .hist-course{font-weight:700;font-size:14.5px;margin-top:1px}
+  .hist-meta{font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .pill{display:inline-block;font-size:11px;font-family:var(--mono);padding:1px 7px;border-radius:999px;background:#eef1e8;color:var(--ink-soft);margin-right:5px}
+
+  /* stats */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
+  .stat{
+    background:var(--card);border:1px solid var(--rule);border-radius:11px;padding:12px 13px;text-align:left;box-shadow:var(--shadow);
+  }
+  .stat .n{font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+  .stat .k{font-size:11px;color:var(--ink-soft);font-weight:700;margin-top:2px}
+
+  .insight{
+    background:linear-gradient(180deg,#f3f6ee,#fbfcf9);
+    border:1px solid var(--rule);border-left:3px solid var(--fairway);
+    border-radius:10px;padding:12px 14px;margin-bottom:9px;font-size:13.5px;
+  }
+  .insight b{color:var(--fairway-deep)}
+
+  /* bar chart */
+  .bar-row{display:grid;grid-template-columns:78px 1fr 30px;align-items:center;gap:9px;margin-bottom:7px}
+  .bar-lab{font-size:12.5px;font-weight:700;text-align:right;color:var(--ink)}
+  .bar-track{height:20px;background:#eef1e8;border-radius:5px;overflow:hidden;display:flex}
+  .bar-seg{height:100%}
+  .bar-n{font-family:var(--mono);font-size:12px;color:var(--ink-soft);text-align:left;font-variant-numeric:tabular-nums}
+
+  /* diverging */
+  .div-row{display:grid;grid-template-columns:64px 1fr 1fr 64px;align-items:center;gap:6px;margin-bottom:7px}
+  .div-lab{font-size:12.5px;font-weight:700}
+  .div-lab.l{text-align:right;color:var(--sky)}
+  .div-lab.r{text-align:left;color:var(--flag)}
+  .div-l,.div-r{height:18px;display:flex}
+  .div-l{justify-content:flex-end;border-right:2px solid var(--rule-strong)}
+  .div-l .fill{background:var(--sky);border-radius:4px 0 0 4px;min-width:1px}
+  .div-r .fill{background:var(--flag);border-radius:0 4px 4px 0;min-width:1px}
+  .div-n{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+  .div-n.l{text-align:right}
+  .div-n.r{text-align:left}
+
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-soft)}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  /* effect table */
+  .eff-item{padding:11px 0;border-top:1px solid var(--rule)}
+  .eff-item:first-child{border-top:0}
+  .eff-head{display:flex;align-items:baseline;gap:8px}
+  .eff-name{font-weight:800;font-size:14px}
+  .eff-use{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-left:auto}
+  .eff-bars{display:flex;gap:3px;margin-top:6px;align-items:center}
+  .eff-marks{font-family:var(--mono);font-size:13px;letter-spacing:2px}
+  .eff-delta{font-family:var(--mono);font-size:12.5px;font-weight:700;margin-left:auto}
+  .delta-good{color:var(--good)}
+  .delta-bad{color:var(--flag)}
+
+  svg .grid-line{stroke:var(--rule);stroke-width:1}
+  svg .trend-line{fill:none;stroke:var(--fairway);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  svg .trend-dot{fill:#fff;stroke:var(--fairway);stroke-width:2}
+  svg .trend-area{fill:rgba(36,112,74,.08)}
+  svg text{font-family:var(--mono);font-size:10px;fill:var(--ink-soft)}
+
+  .empty{text-align:center;padding:40px 18px;color:var(--ink-soft)}
+  .empty .big{font-size:34px;margin-bottom:8px}
+  .empty .btn{margin-top:16px}
+
+  .banner{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    background:#fff5ec;border:1px solid #e6c9a8;border-radius:10px;padding:10px 13px;margin-bottom:16px;font-size:13px;
+  }
+  .banner .btn{margin-left:auto}
+  .warn-banner{background:#fdf3f1;border-color:#e6b6ac;color:#7a3324}
+
+  #pstatus{margin:16px 0 0}
+  .pstat{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    border-radius:10px;padding:9px 13px;font-size:12.5px;border:1px solid;
+  }
+  .pstat .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .pstat.ok{background:#eef6f0;border-color:#bfdcc9;color:#1d5638}
+  .pstat.ok .dot{background:var(--fairway)}
+  .pstat.mem{background:#fdf3f1;border-color:#e6b6ac;color:#7a3324}
+  .pstat.mem .dot{background:var(--flag)}
+  .pstat .btn{margin-left:auto}
+
+  .hr{height:1px;background:var(--rule);border:0;margin:16px 0}
+  .kbd{font-family:var(--mono);font-size:11px;background:#eef1e8;padding:1px 6px;border-radius:5px}
+
+  /* practice notes */
+  .note-item{
+    border:1px solid var(--rule);border-radius:11px;background:var(--card);
+    box-shadow:var(--shadow);padding:13px 14px;margin-bottom:9px;
+  }
+  .note-item.trying{border-left:3px solid var(--sand)}
+  .note-item.archived{opacity:.62}
+  .note-top{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+  .kind-pill{
+    font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff;letter-spacing:.02em;
+  }
+  .k-range{background:var(--fairway)}
+  .k-swing{background:var(--sky)}
+  .k-other{background:var(--putt)}
+  .note-date{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-left:auto}
+  .note-body{font-size:14.5px;white-space:pre-wrap;line-height:1.55}
+  .note-foot{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .try-flag{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;
+    color:#7a5b13;background:#fbf1da;border:1px solid #e6cf9a;padding:3px 9px;border-radius:999px;
+  }
+  .tried-log{
+    font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);
+    background:#eef1e8;padding:3px 9px;border-radius:999px;
+  }
+
+  /* reminder queue on record tab */
+  .queue{
+    background:linear-gradient(180deg,#fdf7ea,#fcfbf6);
+    border:1px solid #e6cf9a;border-radius:12px;padding:15px 16px;margin-bottom:16px;
+    box-shadow:var(--shadow);
+  }
+  .queue h2{font-size:14px;margin:0 0 3px;font-weight:800;color:#6f5310}
+  .queue .q-note{font-size:12px;color:#8a6f2e;margin:0 0 11px}
+  .q-item{
+    display:flex;gap:10px;align-items:flex-start;
+    background:#fff;border:1px solid #ecd9ad;border-radius:9px;padding:10px 11px;margin-bottom:7px;
+  }
+  .q-item .q-body{flex:1;min-width:0}
+  .q-item .q-text{font-size:13.5px;line-height:1.5}
+  .q-item .q-meta{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:3px}
+  .q-add{
+    appearance:none;cursor:pointer;border:1px solid var(--fairway);background:#fff;color:var(--fairway-deep);
+    font-family:var(--sans);font-weight:800;font-size:12px;border-radius:7px;padding:6px 10px;white-space:nowrap;
+  }
+  .q-add:hover{background:var(--fairway);color:#fff}
+  .q-add.added{background:var(--fairway);color:#fff;border-color:var(--fairway)}
+  .q-add:disabled{cursor:default}
+
+  @keyframes flashcard{
+    0%{box-shadow:0 0 0 0 rgba(36,112,74,.45);border-color:var(--fairway)}
+    100%{box-shadow:0 0 0 12px rgba(36,112,74,0);border-color:var(--rule)}
+  }
+  #focus-card.flash{animation:flashcard .7s ease-out}
+  @media (prefers-reduced-motion:reduce){#focus-card.flash{animation:none;border-color:var(--fairway)}}
+
+  .seg-tabs{display:inline-flex;border:1px solid var(--rule-strong);border-radius:9px;overflow:hidden;margin-bottom:14px}
+  .seg-tabs button{
+    appearance:none;border:0;border-left:1px solid var(--rule);background:#fff;cursor:pointer;
+    font-family:var(--sans);font-size:13px;font-weight:700;color:var(--ink-soft);padding:8px 14px;
+  }
+  .seg-tabs button:first-child{border-left:0}
+  .seg-tabs button.on{background:var(--fairway);color:#fff}
+  .section-note{font-size:12px;color:var(--ink-soft);margin:-2px 0 12px}
+  @media (max-width:520px){
+    .miss-selects{grid-template-columns:1fr 1fr}
+    .grid3{grid-template-columns:1fr 1fr}
+    .brand .sub{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  :focus-visible{outline:2px solid var(--fairway);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="head-inner">
+    <div class="brand">
+      <span class="flagmark">⛳</span>
+      <h1>ラウンド記録・分析ノート</h1>
+      <span class="sub">GOLF LOG</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-view="record" class="on">記録</button>
+      <button data-view="practice">練習</button>
+      <button data-view="history">履歴</button>
+      <button data-view="analysis">分析</button>
+      <button data-view="data">データ</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="pstatus"></div>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ============================================================
+   定数
+============================================================ */
+const CLUBS_DEFAULT = ["ドライバー","3W","5W","UT","5I","6I","7I","8I","9I","PW","52°","56°","58°","パター"];
+const SITUATIONS = ["ティー","フェアウェイ","ラフ","バンカー","アプローチ","パット"];
+const THEMES_DEFAULT = ["トップの間を作る","始動をゆっくり","肩をしっかり回す","方向より力感を抑える","下半身リード","目線を落ち着ける"];
+const WEATHERS = ["晴れ","曇り","雨","風強い"];
+const PRACTICE_KINDS = [
+  {id:"range", label:"練習場", cls:"k-range"},
+  {id:"swing", label:"素振り", cls:"k-swing"},
+  {id:"other", label:"その他", cls:"k-other"},
+];
+const kindMeta = id => PRACTICE_KINDS.find(k=>k.id===id) || PRACTICE_KINDS[2];
+
+// 出玉タクソノミー: グループ→球種、球種→{seg, dir}
+const FLIGHT_GROUPS = [
+  ["良い球", ["ナイスショット","ドロー","フェード"]],
+  ["右へ", ["スライス","プッシュ（右）"]],
+  ["左へ", ["フック","プル・ひっかけ（左）"]],
+  ["ミート", ["トップ","ダフリ","シャンク","テンプラ"]],
+  ["距離", ["ショート","オーバー"]],
+  ["パット", ["3パット","ショートパット外し"]],
+  ["その他", ["その他"]],
+];
+const FLIGHT_META = {
+  "ナイスショット":{seg:"good",dir:""},"ドロー":{seg:"good",dir:""},"フェード":{seg:"good",dir:""},
+  "スライス":{seg:"right",dir:"R"},"プッシュ（右）":{seg:"right",dir:"R"},
+  "フック":{seg:"left",dir:"L"},"プル・ひっかけ（左）":{seg:"left",dir:"L"},
+  "トップ":{seg:"contact",dir:""},"ダフリ":{seg:"contact",dir:""},"シャンク":{seg:"contact",dir:""},"テンプラ":{seg:"contact",dir:""},
+  "ショート":{seg:"dist",dir:""},"オーバー":{seg:"dist",dir:""},
+  "3パット":{seg:"putt",dir:""},"ショートパット外し":{seg:"putt",dir:""},
+  "その他":{seg:"other",dir:""},
+};
+const SEG_COLOR = {good:"var(--good)",right:"var(--flag)",left:"var(--sky)",contact:"var(--sand)",dist:"var(--rough)",putt:"var(--putt)",other:"var(--other)"};
+const SEG_LABEL = {good:"良い球",right:"右へのミス",left:"左へのミス",contact:"ミート系",dist:"距離",putt:"パット",other:"その他"};
+const SEG_ORDER = ["right","left","contact","dist","putt","other","good"];
+
+/* ============================================================
+   ストレージ層 (window.storage / メモリ フォールバック)
+============================================================ */
+const _mem = {};
+let backend = "memory";        // "local" | "window" | "memory"
+let persistState = "unknown";  // "ok" | "memory"
+
+// --- localStorage が実際に読み書きできるか ---
+function tryLocal(){
+  try{
+    const k="__golf_probe__";
+    window.localStorage.setItem(k,"1");
+    const ok = window.localStorage.getItem(k)==="1";
+    window.localStorage.removeItem(k);
+    return ok;
+  }catch(e){ return false; }
+}
+// --- window.storage（Claudeアプリのアーティファクト保存）---
+function winStore(){
+  try{
+    if(window.storage && typeof window.storage.get==="function" && typeof window.storage.set==="function")
+      return window.storage;
+  }catch(e){}
+  return null;
+}
+async function tryWindow(){
+  const s=winStore(); if(!s) return false;
+  try{
+    const t="probe-"+Date.now();
+    await s.set("golf:__probe",t);
+    const r=await s.get("golf:__probe");
+    return !!(r && r.value===t);
+  }catch(e){ return false; }
+}
+// --- 使える保存先を自動選択（端末保存を優先）---
+async function initBackend(){
+  if(tryLocal()){ backend="local"; persistState="ok"; return; }
+  if(await tryWindow()){ backend="window"; persistState="ok"; return; }
+  backend="memory"; persistState="memory";
+}
+async function testPersist(){ await initBackend(); }
+
+async function sget(key){
+  if(backend==="local"){
+    try{ const v=window.localStorage.getItem(key); return v==null ? ((key in _mem)?_mem[key]:null) : v; }
+    catch(e){ return (key in _mem)?_mem[key]:null; }
+  }
+  if(backend==="window"){
+    const s=winStore();
+    if(s){ try{ const r=await s.get(key); return r ? r.value : ((key in _mem)?_mem[key]:null); }
+           catch(e){ return (key in _mem)?_mem[key]:null; } }
+  }
+  return (key in _mem)?_mem[key]:null;
+}
+async function sset(key,val){
+  _mem[key]=val;                     // セッション内は常に保持
+  if(backend==="local"){
+    try{ window.localStorage.setItem(key,val); return true; }catch(e){ return false; }
+  }
+  if(backend==="window"){
+    const s=winStore();
+    if(s){ try{ await s.set(key,val); return true; }catch(e){ return false; } }
+  }
+  return false;
+}
+function backendLabel(){
+  return backend==="local" ? "この端末のブラウザ（localStorage）"
+       : backend==="window" ? "Claudeアプリの保存領域"
+       : "メモリのみ（保存されません）";
+}
+
+/* ============================================================
+   状態
+============================================================ */
+let state = { rounds:[], themes:[], clubs:[], notes:[] };
+let currentView = "record";
+let draft = null;          // 記録フォームの下書き
+let editingId = null;      // 編集中のラウンドID
+let noteDraft = null;      // 練習メモの下書き
+let editingNoteId = null;  // 編集中の練習メモID
+let practiceFilter = "active"; // active | archived
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const $ = (sel,root=document)=>root.querySelector(sel);
+const esc = s => (s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function loadState(){
+  const r = await sget("golf:rounds");
+  const t = await sget("golf:themes");
+  const c = await sget("golf:clubs");
+  const n = await sget("golf:notes");
+  state.rounds = r ? JSON.parse(r) : [];
+  state.themes = t ? JSON.parse(t) : THEMES_DEFAULT.slice();
+  state.clubs  = c ? JSON.parse(c) : CLUBS_DEFAULT.slice();
+  state.notes  = n ? JSON.parse(n) : [];
+  if(!r){ seedSamples(); }        // 初回のみサンプル投入
+  if(!n){ seedNotes(); }
+}
+async function saveRounds(){ await sset("golf:rounds", JSON.stringify(state.rounds)); }
+async function saveThemes(){ await sset("golf:themes", JSON.stringify(state.themes)); }
+async function saveNotes(){ await sset("golf:notes", JSON.stringify(state.notes)); }
+
+function seedSamples(){
+  const mk = (d,course,out,inn,putts,foci,misses,notes)=>({
+    id:uid(),sample:true,date:d,course,out,inn,total:out+inn,putts,
+    weather:"晴れ",focus:foci,misses,notes
+  });
+  state.rounds = [
+    mk("2026-06-14","サンプルCC 東",47,45,34,
+      [{theme:"トップの間を作る",effect:"○",note:"前半は良かった"}],
+      [{club:"ドライバー",sit:"ティー",flight:"スライス",note:"3H・5Hで右OB際"},
+       {club:"7I",sit:"フェアウェイ",flight:"ダフリ",note:""},
+       {club:"パター",sit:"パット",flight:"3パット",note:"距離感"},
+       {club:"ドライバー",sit:"ティー",flight:"プッシュ（右）",note:""}],
+      "後半疲れてスイングが速くなった"),
+    mk("2026-06-22","サンプルCC 西",45,44,32,
+      [{theme:"始動をゆっくり",effect:"◎",note:"ミート率上がった"},
+       {theme:"下半身リード",effect:"△",note:"意識しすぎて手が止まる"}],
+      [{club:"ドライバー",sit:"ティー",flight:"スライス",note:""},
+       {club:"56°",sit:"アプローチ",flight:"トップ",note:"グリーン奥"},
+       {club:"9I",sit:"フェアウェイ",flight:"ショート",note:""}],
+      ""),
+    mk("2026-07-05","サンプルCC 東",44,42,31,
+      [{theme:"始動をゆっくり",effect:"◎",note:"安定"},
+       {theme:"目線を落ち着ける",effect:"○",note:""}],
+      [{club:"ドライバー",sit:"ティー",flight:"フック",note:"引っかけ1発"},
+       {club:"UT",sit:"ラフ",flight:"ダフリ",note:""},
+       {club:"パター",sit:"パット",flight:"ショートパット外し",note:"1m外し2回"}],
+      "始動を変えてからミート安定。ドライバーの曲がりが課題"),
+  ];
+}
+function seedNotes(){
+  state.notes = [
+    {id:uid(),sample:true,date:"2026-07-02",kind:"range",club:"ドライバー",
+     text:"右肩が突っ込むとスライス。トップで一瞬止める意識で真っ直ぐ出た。",
+     theme:"トップの間を作る",trying:true,archived:false,tried:[]},
+    {id:"n-swing1",sample:true,date:"2026-07-08",kind:"swing",club:"",
+     text:"家の素振りで、握りを緩めるとヘッドが走る感覚。力むと手打ちになる。",
+     theme:"方向より力感を抑える",trying:true,archived:false,tried:[]},
+  ];
+}
+function hasSamples(){ return state.rounds.some(r=>r.sample) || state.notes.some(n=>n.sample); }
+async function clearSamples(){
+  state.rounds = state.rounds.filter(r=>!r.sample);
+  state.notes  = state.notes.filter(n=>!n.sample);
+  await saveRounds();
+  await saveNotes();
+}
+
+/* ============================================================
+   ルーティング
+============================================================ */
+document.getElementById("tabs").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-view]"); if(!b) return;
+  setView(b.dataset.view);
+});
+function setView(v){
+  currentView=v;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
+  render();
+  window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
+}
+function updateStatus(){
+  const el = document.getElementById("pstatus");
+  if(!el) return;
+  const n = state.rounds.length, nn = state.notes.length;
+  if(persistState==="ok"){
+    const where = backend==="local" ? "この端末に自動保存されています" : "Claudeアプリに保存されています";
+    el.innerHTML = `<div class="pstat ok"><span class="dot"></span>
+      <span>保存有効・${where}（ラウンド${n} / 練習${nn}）。バックアップは<b>［データ］タブ</b>から。</span></div>`;
+  }else if(persistState==="memory"){
+    el.innerHTML = `<div class="pstat mem"><span class="dot"></span>
+      <span><b>⚠ この画面では記録が自動保存されません。</b>閉じると消えます。<b>［データ］タブでJSONを書き出して</b>から使ってください。</span>
+      <button class="btn ghost sm" data-goto="data">データタブへ</button></div>`;
+    const b = el.querySelector("[data-goto]"); if(b) b.onclick=()=>setView("data");
+  }else{
+    el.innerHTML = "";
+  }
+}
+
+function render(){
+  updateStatus();
+  const m = document.getElementById("main");
+  if(currentView==="record") m.innerHTML=""; // 記録は専用描画
+  if(currentView==="record") renderRecord(m);
+  else if(currentView==="practice") renderPractice(m);
+  else if(currentView==="history") renderHistory(m);
+  else if(currentView==="analysis") renderAnalysis(m);
+  else if(currentView==="data") renderData(m);
+}
+
+/* ============================================================
+   記録フォーム
+============================================================ */
+function newDraft(){
+  return { date:new Date().toISOString().slice(0,10), course:"", out:"", inn:"", putts:"", weather:"",
+           focus:[{theme:"",effect:"",note:""}], misses:[{club:"",sit:"",flight:"",note:""}], notes:"" };
+}
+/* ---- ラウンド前リマインド（練習メモの「試す」課題） ---- */
+function tryingNotes(){
+  return state.notes.filter(n=>n.trying && !n.archived)
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+}
+function themeOfNote(n){ return (n.theme && n.theme.trim()) ? n.theme.trim() : n.text.slice(0,20); }
+
+function queueHTML(){
+  const q = tryingNotes();
+  if(!q.length) return "";
+  return `
+    <div class="queue">
+      <h2>⛳ 次のラウンドで試す課題　${q.length}件</h2>
+      <p class="q-note">練習で見つけた気づきです。試すものは「意識に追加」で下の“気をつけたこと”に入ります。</p>
+      <div id="queue-items">${queueItemsHTML()}</div>
+    </div>`;
+}
+function queueItemsHTML(){
+  return tryingNotes().map(n=>{
+    const k = kindMeta(n.kind);
+    const theme = themeOfNote(n);
+    const added = draft && draft.focus.some(f=>(f.theme||"").trim()===theme);
+    const triedCount = (n.tried||[]).length;
+    return `<div class="q-item">
+      <div class="q-body">
+        <div class="q-text">${esc(n.text)}</div>
+        <div class="q-meta">${k.label}${n.club?" ・ "+esc(n.club):""} ・ ${esc(n.date||"")}${triedCount?` ・ ${triedCount}回試行`:""}</div>
+      </div>
+      <button class="q-add ${added?"added":""}" data-add-theme="${esc(theme)}" data-note="${esc(n.id)}">${added?"✓ 追加済み":"意識に追加"}</button>
+    </div>`;
+  }).join("");
+}
+function refreshQueue(){
+  const box = document.getElementById("queue-items");
+  if(box) box.innerHTML = queueItemsHTML();
+}
+function bindQueue(){
+  const queue = document.querySelector(".queue");
+  if(!queue) return;
+  // イベント委譲：再描画してもハンドラが外れない
+  queue.onclick = (e)=>{
+    const btn = e.target.closest("[data-add-theme]");
+    if(!btn) return;
+    const theme = btn.dataset.addTheme;
+    const idx = draft.focus.findIndex(f=>(f.theme||"").trim()===theme);
+
+    if(idx>=0){
+      // すでに追加済み → 解除（トグル）
+      draft.focus.splice(idx,1);
+      if(!draft.focus.length) draft.focus.push({theme:"",effect:"",note:""});
+    }else{
+      // 追加：空行があればそこへ、なければ末尾に
+      const empty = draft.focus.findIndex(f=>!(f.theme||"").trim());
+      const entry = {theme, effect:"", note:"", noteId: btn.dataset.note};
+      if(empty>=0) draft.focus[empty]=entry; else draft.focus.push(entry);
+      flashFocusCard();
+    }
+    renderFocusRows();
+    refreshQueue();
+  };
+}
+function flashFocusCard(){
+  const card = document.getElementById("focus-card");
+  if(!card) return;
+  card.classList.remove("flash");
+  void card.offsetWidth;   // reflow でアニメを再始動
+  card.classList.add("flash");
+}
+
+function renderRecord(m){
+  if(!draft) draft = newDraft();
+  const courses = [...new Set(state.rounds.map(r=>r.course).filter(Boolean))];
+  const editing = !!editingId;
+
+  m.innerHTML = `
+    ${editing?"":queueHTML()}
+    <p class="eyebrow">${editing?"ラウンドを編集":"新しいラウンドを記録"}</p>
+
+    <div class="card">
+      <div class="grid3">
+        <label class="fld"><span>日付</span><input type="date" id="f-date" value="${esc(draft.date)}"></label>
+        <label class="fld" style="grid-column:span 2"><span>コース</span>
+          <input type="text" id="f-course" list="courses" placeholder="コース名" value="${esc(draft.course)}">
+          <datalist id="courses">${courses.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+        </label>
+      </div>
+      <div class="grid3">
+        <label class="fld"><span>OUT</span><input type="number" id="f-out" inputmode="numeric" placeholder="45" value="${esc(draft.out)}"></label>
+        <label class="fld"><span>IN</span><input type="number" id="f-inn" inputmode="numeric" placeholder="45" value="${esc(draft.inn)}"></label>
+        <label class="fld"><span>パット数</span><input type="number" id="f-putts" inputmode="numeric" placeholder="32" value="${esc(draft.putts)}"></label>
+      </div>
+      <div id="total-line" class="tiny muted" style="font-family:var(--mono)"></div>
+      <label class="fld" style="margin-top:12px"><span>天候</span>
+        <div class="chips" id="f-weather">
+          ${WEATHERS.map(w=>`<button type="button" class="chip ${draft.weather===w?"on":""}" data-w="${w}">${w}</button>`).join("")}
+        </div>
+      </label>
+    </div>
+
+    <div class="card" id="focus-card">
+      <p class="eyebrow">気をつけたこと & その効果</p>
+      <p class="section-note">テーマは統計で集計されます。効果 ◎=とても良い ○=良い △=いまいち ×=逆効果</p>
+      <div id="focus-list"></div>
+      <div class="addline"><button type="button" class="btn ghost sm" id="add-focus">＋ 意識ポイントを追加</button></div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">ミス・気づきログ</p>
+      <p class="section-note">良かったショットは書かず、印象に残ったミス・気づきだけを足していきます。</p>
+      <div id="miss-list"></div>
+      <div class="addline"><button type="button" class="btn ghost sm" id="add-miss">＋ ミス・気づきを追加</button></div>
+    </div>
+
+    <div class="card">
+      <label class="fld" style="margin:0"><span>全体の気づき（自由記述）</span>
+        <textarea id="f-notes" placeholder="ラウンド全体を通じての気づき、次回への課題など">${esc(draft.notes)}</textarea>
+      </label>
+    </div>
+
+    <div class="sticky-save">
+      <button class="btn primary block" id="save-round">${editing?"変更を保存":"このラウンドを記録"}</button>
+      ${editing?`<button class="btn ghost block" id="cancel-edit" style="margin-top:8px">編集をやめる</button>`:""}
+    </div>
+  `;
+
+  renderFocusRows();
+  renderMissRows();
+  updateTotal();
+  bindQueue();
+  $("#f-date").oninput = e=>draft.date=e.target.value;
+  $("#f-course").oninput = e=>draft.course=e.target.value;
+  $("#f-out").oninput = e=>{draft.out=e.target.value;updateTotal();};
+  $("#f-inn").oninput = e=>{draft.inn=e.target.value;updateTotal();};
+  $("#f-putts").oninput = e=>draft.putts=e.target.value;
+  $("#f-notes").oninput = e=>draft.notes=e.target.value;
+  $("#f-weather").onclick = e=>{
+    const b=e.target.closest("[data-w]"); if(!b)return;
+    draft.weather = draft.weather===b.dataset.w ? "" : b.dataset.w;
+    $("#f-weather").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.w===draft.weather));
+  };
+  $("#add-focus").onclick = ()=>{ draft.focus.push({theme:"",effect:"",note:""}); renderFocusRows(); };
+  $("#add-miss").onclick = ()=>{ draft.misses.push({club:"",sit:"",flight:"",note:""}); renderMissRows(); };
+  $("#save-round").onclick = saveRound;
+  if(editing) $("#cancel-edit").onclick = ()=>{ draft=null; editingId=null; render(); };
+}
+
+function updateTotal(){
+  const o=parseInt(draft.out), i=parseInt(draft.inn);
+  const el=$("#total-line"); if(!el) return;
+  if(!isNaN(o)&&!isNaN(i)) el.textContent="合計 "+(o+i)+" 打";
+  else if(!isNaN(o)) el.textContent="OUT "+o;
+  else el.textContent="";
+}
+
+function renderFocusRows(){
+  const wrap=$("#focus-list"); if(!wrap) return;
+  const themeOpts = state.themes;
+  wrap.innerHTML = draft.focus.map((f,i)=>`
+    <div class="sub-row focus-row" data-i="${i}">
+      <div>
+        <div class="row-head">
+          <input type="text" class="lead f-theme" list="themes" placeholder="意識したテーマ（例：始動をゆっくり）" value="${esc(f.theme)}">
+          <button class="btn-x rm-focus" title="削除">×</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+          <div class="effect-seg" role="group" aria-label="効果">
+            ${["◎","○","△","×"].map(m=>`<button type="button" class="ef ${f.effect===m?"on":""}" data-ef="${m}">${m}</button>`).join("")}
+          </div>
+          <input type="text" class="f-fnote" placeholder="ひとことメモ（任意）" value="${esc(f.note)}" style="flex:1;min-width:120px">
+        </div>
+      </div>
+    </div>`).join("");
+  if(!$("#themes")){ const dl=document.createElement("datalist"); dl.id="themes"; document.body.appendChild(dl); }
+  $("#themes").innerHTML = themeOpts.map(t=>`<option value="${esc(t)}">`).join("");
+
+  wrap.querySelectorAll(".sub-row").forEach(row=>{
+    const i=+row.dataset.i;
+    row.querySelector(".f-theme").oninput = e=>{ draft.focus[i].theme=e.target.value; refreshQueue(); };
+    row.querySelector(".f-fnote").oninput = e=>draft.focus[i].note=e.target.value;
+    row.querySelector(".rm-focus").onclick = ()=>{ draft.focus.splice(i,1); if(!draft.focus.length)draft.focus.push({theme:"",effect:"",note:""}); renderFocusRows(); refreshQueue(); };
+    row.querySelectorAll(".ef").forEach(btn=>{
+      btn.onclick = ()=>{ draft.focus[i].effect = draft.focus[i].effect===btn.dataset.ef?"":btn.dataset.ef;
+        row.querySelectorAll(".ef").forEach(b=>b.classList.toggle("on",b.dataset.ef===draft.focus[i].effect)); };
+    });
+  });
+}
+
+function flightOptionsHTML(sel){
+  return `<option value="">出玉・ミス</option>` + FLIGHT_GROUPS.map(([g,arr])=>
+    `<optgroup label="${g}">`+arr.map(f=>`<option ${f===sel?"selected":""}>${f}</option>`).join("")+`</optgroup>`
+  ).join("");
+}
+function renderMissRows(){
+  const wrap=$("#miss-list"); if(!wrap) return;
+  wrap.innerHTML = draft.misses.map((mm,i)=>`
+    <div class="sub-row miss-row" data-i="${i}">
+      <div class="row-head" style="margin-bottom:8px">
+        <span class="tiny muted" style="font-family:var(--mono)">#${i+1}</span>
+        <span style="flex:1"></span>
+        <button class="btn-x rm-miss" title="削除">×</button>
+      </div>
+      <div class="miss-selects">
+        <select class="m-club"><option value="">クラブ</option>${state.clubs.map(c=>`<option ${c===mm.club?"selected":""}>${c}</option>`).join("")}</select>
+        <select class="m-sit"><option value="">状況</option>${SITUATIONS.map(s=>`<option ${s===mm.sit?"selected":""}>${s}</option>`).join("")}</select>
+        <select class="m-flight">${flightOptionsHTML(mm.flight)}</select>
+      </div>
+      <input type="text" class="m-note" placeholder="メモ（任意・例：3番の右OB際）" value="${esc(mm.note)}" style="margin-top:8px">
+    </div>`).join("");
+
+  wrap.querySelectorAll(".sub-row").forEach(row=>{
+    const i=+row.dataset.i;
+    row.querySelector(".m-club").onchange = e=>draft.misses[i].club=e.target.value;
+    row.querySelector(".m-sit").onchange = e=>draft.misses[i].sit=e.target.value;
+    row.querySelector(".m-flight").onchange = e=>draft.misses[i].flight=e.target.value;
+    row.querySelector(".m-note").oninput = e=>draft.misses[i].note=e.target.value;
+    row.querySelector(".rm-miss").onclick = ()=>{ draft.misses.splice(i,1); if(!draft.misses.length)draft.misses.push({club:"",sit:"",flight:"",note:""}); renderMissRows(); };
+  });
+}
+
+async function saveRound(){
+  const out=parseInt(draft.out), inn=parseInt(draft.inn);
+  if(!draft.course && isNaN(out) && isNaN(inn)){
+    alert("コース名かスコアのどちらかは入力してください。");
+    return;
+  }
+  const total = (!isNaN(out)&&!isNaN(inn)) ? out+inn : (!isNaN(out)?out:(!isNaN(inn)?inn:null));
+  const focus = draft.focus.filter(f=>f.theme.trim()).map(f=>({theme:f.theme.trim(),effect:f.effect,note:f.note.trim(),noteId:f.noteId||null}));
+  const misses = draft.misses.filter(m=>m.club||m.sit||m.flight||m.note.trim())
+                  .map(m=>({club:m.club,sit:m.sit,flight:m.flight,note:m.note.trim()}));
+  // 新規テーマを保存リストに追加
+  focus.forEach(f=>{ if(f.theme && !state.themes.includes(f.theme)) state.themes.push(f.theme); });
+  await saveThemes();
+
+  const rec = {
+    id: editingId || uid(),
+    date: draft.date, course: draft.course.trim(),
+    out: isNaN(out)?null:out, inn: isNaN(inn)?null:inn, total,
+    putts: draft.putts===""?null:parseInt(draft.putts),
+    weather: draft.weather, focus, misses, notes: draft.notes.trim()
+  };
+
+  if(editingId){
+    const idx = state.rounds.findIndex(r=>r.id===editingId);
+    if(idx>=0) state.rounds[idx]=rec;
+  } else {
+    // 初めて実データを記録したらサンプルを消す
+    if(hasSamples()) { state.rounds = state.rounds.filter(r=>!r.sample); state.notes = state.notes.filter(n=>!n.sample); }
+    state.rounds.push(rec);
+    // 練習メモに「試した結果」を書き戻す
+    focus.forEach(f=>{
+      const n = state.notes.find(x=>x.id===f.noteId) || state.notes.find(x=>x.theme===f.theme && !x.archived);
+      if(n){ n.tried = n.tried||[]; n.tried.push({date:rec.date, effect:f.effect||"", roundId:rec.id}); }
+    });
+    await saveNotes();
+  }
+  await saveRounds();
+  draft=null; editingId=null;
+  setView("history");
+}
+
+/* ============================================================
+   練習メモ
+============================================================ */
+function newNoteDraft(){
+  return {date:new Date().toISOString().slice(0,10),kind:"range",club:"",text:"",theme:"",trying:true};
+}
+function renderPractice(m){
+  if(!noteDraft) noteDraft = newNoteDraft();
+  const editing = !!editingNoteId;
+  const active = state.notes.filter(n=>!n.archived).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const archived = state.notes.filter(n=>n.archived).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const list = practiceFilter==="active" ? active : archived;
+
+  m.innerHTML = `
+    <p class="eyebrow">${editing?"メモを編集":"練習・素振りの気づきをメモ"}</p>
+    <div class="card">
+      <div class="grid3">
+        <label class="fld"><span>日付</span><input type="date" id="n-date" value="${esc(noteDraft.date)}"></label>
+        <label class="fld" style="grid-column:span 2"><span>種別</span>
+          <div class="chips" id="n-kind">
+            ${PRACTICE_KINDS.map(k=>`<button type="button" class="chip ${noteDraft.kind===k.id?"on":""}" data-k="${k.id}">${k.label}</button>`).join("")}
+          </div>
+        </label>
+      </div>
+      <label class="fld"><span>気づき</span>
+        <textarea id="n-text" placeholder="例：トップで一瞬止める意識にしたら、右肩の突っ込みが減って球が真っ直ぐ出た">${esc(noteDraft.text)}</textarea>
+      </label>
+      <div class="row">
+        <label class="fld"><span>関連クラブ（任意）</span>
+          <select id="n-club"><option value="">指定なし</option>${state.clubs.map(c=>`<option ${c===noteDraft.club?"selected":""}>${c}</option>`).join("")}</select>
+        </label>
+        <label class="fld"><span>ラウンドで使うテーマ名（任意）</span>
+          <input type="text" id="n-theme" list="themes" placeholder="例：トップの間を作る" value="${esc(noteDraft.theme)}">
+        </label>
+      </div>
+      <p class="section-note" style="margin-top:-6px">テーマ名を付けると、ラウンドの「気をつけたこと」と紐づいて効果を検証できます。</p>
+      <label class="fld" style="margin-bottom:14px">
+        <span>次のラウンドで試す</span>
+        <div class="chips" id="n-trying">
+          <button type="button" class="chip ${noteDraft.trying?"on":""}" data-t="1">試す（記録タブでリマインド）</button>
+          <button type="button" class="chip ${!noteDraft.trying?"on":""}" data-t="0">メモのみ</button>
+        </div>
+      </label>
+      <button class="btn primary block" id="save-note">${editing?"変更を保存":"メモを追加"}</button>
+      ${editing?`<button class="btn ghost block" id="cancel-note" style="margin-top:8px">編集をやめる</button>`:""}
+    </div>
+
+    <p class="eyebrow">メモ一覧</p>
+    <div class="seg-tabs" id="p-filter">
+      <button class="${practiceFilter==="active"?"on":""}" data-f="active">進行中 ${active.length}</button>
+      <button class="${practiceFilter==="archived"?"on":""}" data-f="archived">定着済み ${archived.length}</button>
+    </div>
+    ${list.length ? list.map(n=>noteItemHTML(n)).join("")
+      : `<div class="card"><div class="tiny muted">${practiceFilter==="active"?"進行中のメモはありません。":"定着済みのメモはありません。効果が出て身についた課題は「定着」にすると、ここに移ります。"}</div></div>`}
+  `;
+
+  // フォーム
+  $("#n-date").oninput = e=>noteDraft.date=e.target.value;
+  $("#n-text").oninput = e=>noteDraft.text=e.target.value;
+  $("#n-club").onchange = e=>noteDraft.club=e.target.value;
+  $("#n-theme").oninput = e=>noteDraft.theme=e.target.value;
+  $("#n-kind").onclick = e=>{
+    const b=e.target.closest("[data-k]"); if(!b)return;
+    noteDraft.kind=b.dataset.k;
+    $("#n-kind").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.k===noteDraft.kind));
+  };
+  $("#n-trying").onclick = e=>{
+    const b=e.target.closest("[data-t]"); if(!b)return;
+    noteDraft.trying = b.dataset.t==="1";
+    $("#n-trying").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",(c.dataset.t==="1")===noteDraft.trying));
+  };
+  $("#save-note").onclick = saveNote;
+  if(editing) $("#cancel-note").onclick = ()=>{ noteDraft=null; editingNoteId=null; render(); };
+
+  $("#p-filter").onclick = e=>{
+    const b=e.target.closest("[data-f]"); if(!b)return;
+    practiceFilter=b.dataset.f; render();
+  };
+
+  // 一覧の操作
+  m.querySelectorAll("[data-note-act]").forEach(btn=>{
+    btn.onclick = async()=>{
+      const n = state.notes.find(x=>x.id===btn.dataset.id); if(!n) return;
+      const act = btn.dataset.noteAct;
+      if(act==="try"){ n.trying=!n.trying; }
+      else if(act==="archive"){ n.archived=!n.archived; if(n.archived) n.trying=false; }
+      else if(act==="edit"){
+        editingNoteId=n.id;
+        noteDraft={date:n.date,kind:n.kind,club:n.club||"",text:n.text,theme:n.theme||"",trying:!!n.trying};
+        render(); window.scrollTo({top:0}); return;
+      }
+      else if(act==="del"){
+        if(!confirm("このメモを削除しますか？")) return;
+        state.notes = state.notes.filter(x=>x.id!==n.id);
+      }
+      await saveNotes(); render();
+    };
+  });
+}
+
+function noteItemHTML(n){
+  const k=kindMeta(n.kind);
+  const tried=(n.tried||[]);
+  const marks = tried.map(t=>t.effect||"−").join("");
+  return `<div class="note-item ${n.trying?"trying":""} ${n.archived?"archived":""}">
+    <div class="note-top">
+      <span class="kind-pill ${k.cls}">${k.label}</span>
+      ${n.club?`<span class="pill">${esc(n.club)}</span>`:""}
+      ${n.theme?`<span class="pill" style="background:#e3ece5;color:var(--fairway-deep)">${esc(n.theme)}</span>`:""}
+      <span class="note-date">${esc(n.date||"")}</span>
+    </div>
+    <div class="note-body">${esc(n.text)}</div>
+    <div class="note-foot">
+      ${n.trying&&!n.archived?`<span class="try-flag">⛳ 次で試す</span>`:""}
+      ${tried.length?`<span class="tried-log">${tried.length}回試行 ${marks}</span>`:""}
+      <span style="flex:1"></span>
+      ${!n.archived?`<button class="btn ghost sm" data-note-act="try" data-id="${n.id}">${n.trying?"リマインド解除":"次で試す"}</button>`:""}
+      <button class="btn ghost sm" data-note-act="archive" data-id="${n.id}">${n.archived?"進行中に戻す":"定着した"}</button>
+      <button class="btn ghost sm" data-note-act="edit" data-id="${n.id}">編集</button>
+      <button class="btn-x" data-note-act="del" data-id="${n.id}" title="削除">×</button>
+    </div>
+  </div>`;
+}
+
+async function saveNote(){
+  if(!noteDraft.text.trim()){ alert("気づきの内容を入力してください。"); return; }
+  const theme = noteDraft.theme.trim();
+  if(theme && !state.themes.includes(theme)){ state.themes.push(theme); await saveThemes(); }
+  const rec = {
+    id: editingNoteId || uid(),
+    date: noteDraft.date, kind: noteDraft.kind, club: noteDraft.club,
+    text: noteDraft.text.trim(), theme, trying: !!noteDraft.trying, archived:false,
+    tried: []
+  };
+  if(editingNoteId){
+    const i = state.notes.findIndex(n=>n.id===editingNoteId);
+    if(i>=0){ rec.tried = state.notes[i].tried||[]; rec.archived = state.notes[i].archived||false; state.notes[i]=rec; }
+  } else {
+    if(state.notes.some(n=>n.sample)) state.notes = state.notes.filter(n=>!n.sample);
+    state.notes.push(rec);
+  }
+  await saveNotes();
+  noteDraft=null; editingNoteId=null;
+  render(); window.scrollTo({top:0});
+}
+
+/* ============================================================
+   履歴
+============================================================ */
+function fmtDate(d){ if(!d) return "—"; const [y,mo,da]=d.split("-"); return `${mo}/${da}`; }
+function renderHistory(m){
+  const rounds = [...state.rounds].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  if(!rounds.length){
+    m.innerHTML = emptyBlock("まだ記録がありません","［記録］タブから最初のラウンドを追加しましょう。","record","記録をはじめる");
+    bindEmpty(m); return;
+  }
+  m.innerHTML = `
+    <p class="eyebrow">ラウンド履歴　${rounds.length}件</p>
+    ${hasSamples()?`<div class="banner">📋 現在サンプルデータを表示中です。<button class="btn primary sm" id="wipe-sample">サンプルを消して始める</button></div>`:""}
+    ${rounds.map(r=>`
+      <div class="hist-item" data-id="${r.id}">
+        <div style="text-align:center">
+          <div class="hist-score">${r.total??"—"}</div>
+          <div class="hist-date">${fmtDate(r.date)}</div>
+        </div>
+        <div>
+          <div class="hist-course">${esc(r.course||"（コース未入力）")}${r.sample?' <span class="pill">サンプル</span>':""}</div>
+          <div class="hist-meta">
+            ${r.out!=null&&r.inn!=null?`<span class="pill">${r.out} - ${r.inn}</span>`:""}
+            ${r.putts!=null?`<span class="pill">${r.putts}パット</span>`:""}
+            <span class="pill">ミス${r.misses.length}件</span>
+            ${r.focus.length?`<span class="pill">意識${r.focus.length}</span>`:""}
+          </div>
+        </div>
+        <div class="muted" style="font-size:20px">›</div>
+      </div>`).join("")}
+  `;
+  if(hasSamples()) $("#wipe-sample").onclick = async()=>{ await clearSamples(); render(); };
+  m.querySelectorAll(".hist-item").forEach(it=>{
+    it.onclick = ()=>openDetail(it.dataset.id);
+  });
+}
+
+function openDetail(id){
+  const r = state.rounds.find(x=>x.id===id); if(!r) return;
+  const m=document.getElementById("main");
+  m.innerHTML = `
+    <button class="btn ghost sm" id="back">‹ 履歴に戻る</button>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;align-items:baseline;gap:12px">
+        <div class="hist-score">${r.total??"—"}</div>
+        <div>
+          <div class="hist-course" style="font-size:16px">${esc(r.course||"（コース未入力）")}</div>
+          <div class="hist-date">${esc(r.date||"")} ${r.weather?"・"+esc(r.weather):""}</div>
+        </div>
+      </div>
+      <div class="hist-meta" style="margin-top:8px">
+        ${r.out!=null&&r.inn!=null?`<span class="pill">OUT ${r.out} / IN ${r.inn}</span>`:""}
+        ${r.putts!=null?`<span class="pill">${r.putts}パット</span>`:""}
+      </div>
+    </div>
+    ${r.focus.length?`<div class="card"><p class="eyebrow">気をつけたこと</p>
+      ${r.focus.map(f=>`<div class="eff-item"><div class="eff-head"><span class="eff-name">${esc(f.theme)}</span><span class="eff-marks" style="margin-left:8px">${esc(f.effect||"—")}</span></div>${f.note?`<div class="tiny muted" style="margin-top:2px">${esc(f.note)}</div>`:""}</div>`).join("")}
+    </div>`:""}
+    ${r.misses.length?`<div class="card"><p class="eyebrow">ミス・気づき　${r.misses.length}件</p>
+      ${r.misses.map(mm=>{const seg=(FLIGHT_META[mm.flight]||{}).seg||"other";return `<div class="eff-item"><div class="eff-head">
+        <span class="pill" style="background:${SEG_COLOR[seg]};color:#fff">${esc(mm.flight||"—")}</span>
+        <span class="eff-name" style="font-size:13px">${esc(mm.club||"")}</span>
+        <span class="tiny muted">${esc(mm.sit||"")}</span></div>
+        ${mm.note?`<div class="tiny muted" style="margin-top:3px">${esc(mm.note)}</div>`:""}</div>`;}).join("")}
+    </div>`:""}
+    ${r.notes?`<div class="card"><p class="eyebrow">全体の気づき</p><div style="white-space:pre-wrap;font-size:14px">${esc(r.notes)}</div></div>`:""}
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" id="edit-r">編集する</button>
+      <button class="btn danger" id="del-r">削除</button>
+    </div>
+  `;
+  $("#back").onclick = ()=>renderHistory(m);
+  $("#edit-r").onclick = ()=>{
+    editingId=r.id;
+    draft={date:r.date,course:r.course,out:r.out??"",inn:r.inn??"",putts:r.putts??"",weather:r.weather||"",
+      focus:r.focus.length?r.focus.map(f=>({...f})):[{theme:"",effect:"",note:""}],
+      misses:r.misses.length?r.misses.map(x=>({...x})):[{club:"",sit:"",flight:"",note:""}],notes:r.notes||""};
+    setView("record");
+  };
+  $("#del-r").onclick = async()=>{
+    if(!confirm("このラウンドを削除しますか？")) return;
+    state.rounds = state.rounds.filter(x=>x.id!==r.id);
+    await saveRounds();
+    renderHistory(m);
+  };
+}
+
+/* ============================================================
+   分析
+============================================================ */
+function allMisses(){
+  const arr=[];
+  state.rounds.forEach(r=>r.misses.forEach(m=>arr.push({...m,roundId:r.id,total:r.total})));
+  return arr;
+}
+function segOf(f){ return (FLIGHT_META[f]||{}).seg || "other"; }
+function dirOf(f){ return (FLIGHT_META[f]||{}).dir || ""; }
+
+function renderAnalysis(m){
+  const rounds = state.rounds;
+  if(!rounds.length){
+    m.innerHTML = emptyBlock("分析するデータがありません","ラウンドを記録すると、ミスの傾向・弱点がここに表示されます。","record","記録をはじめる");
+    bindEmpty(m); return;
+  }
+  const misses = allMisses();
+  const scored = rounds.filter(r=>r.total!=null).map(r=>r.total);
+  const avg = scored.length ? (scored.reduce((a,b)=>a+b,0)/scored.length) : null;
+  const best = scored.length ? Math.min(...scored) : null;
+  const puttArr = rounds.filter(r=>r.putts!=null).map(r=>r.putts);
+  const avgPutt = puttArr.length ? (puttArr.reduce((a,b)=>a+b,0)/puttArr.length) : null;
+
+  m.innerHTML = `
+    <p class="eyebrow">サマリー</p>
+    ${hasSamples()?`<div class="banner">📋 サンプルデータを含む分析です。<button class="btn primary sm" id="wipe-sample2">サンプルを消して始める</button></div>`:""}
+    <div class="stat-grid" style="margin-bottom:16px">
+      <div class="stat"><div class="n">${rounds.length}</div><div class="k">ラウンド</div></div>
+      <div class="stat"><div class="n">${avg!=null?avg.toFixed(1):"—"}</div><div class="k">平均スコア</div></div>
+      <div class="stat"><div class="n">${best??"—"}</div><div class="k">ベスト</div></div>
+      <div class="stat"><div class="n">${avgPutt!=null?avgPutt.toFixed(1):"—"}</div><div class="k">平均パット</div></div>
+      <div class="stat"><div class="n">${misses.length}</div><div class="k">記録ミス数</div></div>
+    </div>
+
+    <div class="card"><p class="eyebrow">見えてきた傾向</p><div id="insights"></div></div>
+
+    <div class="card"><p class="eyebrow">スコア推移</p><div id="trend"></div></div>
+
+    <div class="card"><p class="eyebrow">出玉・ミスの内訳</p><div id="seg-split"></div></div>
+
+    <div class="card"><p class="eyebrow">クラブ別ミス傾向</p>
+      <p class="section-note">どのクラブでどんなミスが出やすいか。</p>
+      <div id="by-club"></div></div>
+
+    <div class="card"><p class="eyebrow">左右バランス（クラブ別）</p>
+      <p class="section-note">方向のミスが左右どちらに偏っているか。中央線から左＝左ミス、右＝右ミス。</p>
+      <div id="diverge"></div></div>
+
+    <div class="card"><p class="eyebrow">状況別ミス傾向</p>
+      <div id="by-sit"></div></div>
+
+    <div class="card"><p class="eyebrow">「気をつけたこと」の効果検証</p>
+      <p class="section-note">テーマごとに、意識したラウンドの平均スコアを全体平均と比較。</p>
+      <div id="eff"></div></div>
+  `;
+  if(hasSamples()) $("#wipe-sample2").onclick = async()=>{ await clearSamples(); render(); };
+
+  renderInsights($("#insights"), rounds, misses, avg);
+  renderTrend($("#trend"), rounds);
+  renderSegSplit($("#seg-split"), misses);
+  renderByKey($("#by-club"), misses, "club");
+  renderDiverge($("#diverge"), misses);
+  renderByKey($("#by-sit"), misses, "sit");
+  renderEffect($("#eff"), rounds, avg);
+}
+
+function countBy(arr,keyFn){ const m={}; arr.forEach(x=>{const k=keyFn(x); if(k)m[k]=(m[k]||0)+1;}); return m; }
+
+function renderInsights(el, rounds, misses, avg){
+  const out=[];
+  if(misses.length){
+    // 最多ミス種類
+    const byFlight = countBy(misses,m=>m.flight);
+    const topFlight = Object.entries(byFlight).sort((a,b)=>b[1]-a[1])[0];
+    if(topFlight) out.push(`最も多いミスは <b>${esc(topFlight[0])}</b>（${topFlight[1]}件 / 全${misses.length}件）。`);
+    // 最多ミスクラブ
+    const byClub = countBy(misses,m=>m.club);
+    const topClub = Object.entries(byClub).sort((a,b)=>b[1]-a[1])[0];
+    if(topClub) out.push(`ミスが集中しているクラブは <b>${esc(topClub[0])}</b>（${topClub[1]}件）。`);
+    // 左右の偏り
+    const R=misses.filter(m=>dirOf(m.flight)==="R").length;
+    const L=misses.filter(m=>dirOf(m.flight)==="L").length;
+    if(R+L>0){
+      if(R>L*1.5) out.push(`方向のミスは <b>右方向が中心</b>（右${R} / 左${L}）。右のミス対策が弱点になりやすい傾向。`);
+      else if(L>R*1.5) out.push(`方向のミスは <b>左方向が中心</b>（左${L} / 右${R}）。`);
+      else out.push(`方向のミスは左右ほぼ拮抗（右${R} / 左${L}）。日によってブレが出やすい状態。`);
+    }
+    // コンタクト系の比率
+    const contact = misses.filter(m=>segOf(m.flight)==="contact").length;
+    if(contact/misses.length>=0.35) out.push(`<b>ミート系のミス（トップ・ダフリ等）が${Math.round(contact/misses.length*100)}%</b>。方向より「当たり」の安定が課題。`);
+  }
+  // 効果の高いテーマ
+  const eff = effectStats(rounds, avg);
+  const bestTheme = eff.filter(e=>e.delta!=null && e.count>=2).sort((a,b)=>a.delta-b.delta)[0];
+  if(bestTheme && bestTheme.delta<0) out.push(`意識して効果が出ているのは <b>「${esc(bestTheme.name)}」</b>（意識時は平均${Math.abs(bestTheme.delta).toFixed(1)}打良い）。`);
+
+  // 練習メモの検証状況
+  const trying = state.notes.filter(n=>n.trying && !n.archived);
+  const untried = trying.filter(n=>!(n.tried||[]).length);
+  if(untried.length) out.push(`練習で見つけた課題のうち <b>${untried.length}件が未検証</b>。次のラウンドで試すと効果を判定できます。`);
+  const proven = state.notes.filter(n=>{
+    const t=(n.tried||[]).filter(x=>x.effect);
+    return t.length>=2 && t.every(x=>x.effect==="◎"||x.effect==="○");
+  });
+  if(proven.length) out.push(`<b>「${esc(proven[0].text.slice(0,24))}${proven[0].text.length>24?"…":""}」</b> は複数ラウンドで良い評価。定着候補です。`);
+
+  el.innerHTML = out.length ? out.map(t=>`<div class="insight">${t}</div>`).join("")
+    : `<div class="tiny muted">ミスや意識ポイントを記録すると、傾向がここに表示されます。</div>`;
+}
+
+function renderTrend(el, rounds){
+  const pts = rounds.filter(r=>r.total!=null).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  if(pts.length<2){ el.innerHTML=`<div class="tiny muted">スコア入りのラウンドが2件以上で推移を表示します。</div>`; return; }
+  const W=680,H=170,pad=28,padB=22;
+  const vals=pts.map(p=>p.total);
+  let lo=Math.min(...vals),hi=Math.max(...vals); if(hi===lo){hi+=2;lo-=2;} lo-=1;hi+=1;
+  const x=i=>pad + i*(W-pad-8)/(pts.length-1);
+  const y=v=>pad + (1-(v-lo)/(hi-lo))*(H-pad-padB);
+  const line = pts.map((p,i)=>`${x(i).toFixed(1)},${y(p.total).toFixed(1)}`).join(" ");
+  const area = `M ${x(0).toFixed(1)},${(H-padB).toFixed(1)} L ` + pts.map((p,i)=>`${x(i).toFixed(1)},${y(p.total).toFixed(1)}`).join(" L ") + ` L ${x(pts.length-1).toFixed(1)},${(H-padB).toFixed(1)} Z`;
+  const grid = [lo, Math.round((lo+hi)/2), hi].map(v=>`<line class="grid-line" x1="${pad}" x2="${W-8}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="2" y="${(y(v)+3).toFixed(1)}">${v}</text>`).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="スコア推移">
+    ${grid}
+    <path class="trend-area" d="${area}"/>
+    <polyline class="trend-line" points="${line}"/>
+    ${pts.map((p,i)=>`<circle class="trend-dot" cx="${x(i).toFixed(1)}" cy="${y(p.total).toFixed(1)}" r="3.5"/>`).join("")}
+    ${pts.map((p,i)=> (i%Math.ceil(pts.length/6)===0||i===pts.length-1) ? `<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle">${fmtDate(p.date)}</text>`:"").join("")}
+  </svg>`;
+}
+
+function renderSegSplit(el, misses){
+  if(!misses.length){ el.innerHTML=`<div class="tiny muted">ミスの記録がありません。</div>`; return; }
+  const counts={}; misses.forEach(m=>{const s=segOf(m.flight); counts[s]=(counts[s]||0)+1;});
+  const total=misses.length;
+  const segs = SEG_ORDER.filter(s=>counts[s]);
+  const bar = segs.map(s=>`<div class="bar-seg" style="width:${(counts[s]/total*100).toFixed(1)}%;background:${SEG_COLOR[s]}" title="${SEG_LABEL[s]} ${counts[s]}"></div>`).join("");
+  el.innerHTML = `
+    <div class="bar-track" style="height:26px">${bar}</div>
+    <div class="legend">${segs.map(s=>`<span><i style="background:${SEG_COLOR[s]}"></i>${SEG_LABEL[s]} ${counts[s]}（${Math.round(counts[s]/total*100)}%）</span>`).join("")}</div>`;
+}
+
+function renderByKey(el, misses, key){
+  if(!misses.length){ el.innerHTML=`<div class="tiny muted">記録がありません。</div>`; return; }
+  const groups={};
+  misses.forEach(m=>{ const k=m[key]; if(!k) return; (groups[k]=groups[k]||[]).push(m); });
+  const entries=Object.entries(groups).sort((a,b)=>b[1].length-a[1].length);
+  if(!entries.length){ el.innerHTML=`<div class="tiny muted">分類できる記録がありません。</div>`; return; }
+  const max=Math.max(...entries.map(([,arr])=>arr.length));
+  const usedSegs=new Set();
+  const rows = entries.map(([k,arr])=>{
+    const segCount={}; arr.forEach(m=>{const s=segOf(m.flight);segCount[s]=(segCount[s]||0)+1;usedSegs.add(s);});
+    const w=arr.length/max*100;
+    const segsHtml=SEG_ORDER.filter(s=>segCount[s]).map(s=>`<div class="bar-seg" style="width:${(segCount[s]/arr.length*100).toFixed(1)}%;background:${SEG_COLOR[s]}"></div>`).join("");
+    return `<div class="bar-row"><div class="bar-lab">${esc(k)}</div>
+      <div class="bar-track" style="width:${w.toFixed(1)}%;min-width:8px">${segsHtml}</div>
+      <div class="bar-n">${arr.length}</div></div>`;
+  }).join("");
+  const legend = `<div class="legend">${SEG_ORDER.filter(s=>usedSegs.has(s)).map(s=>`<span><i style="background:${SEG_COLOR[s]}"></i>${SEG_LABEL[s]}</span>`).join("")}</div>`;
+  el.innerHTML = rows + legend;
+}
+
+function renderDiverge(el, misses){
+  const dirMiss = misses.filter(m=>dirOf(m.flight));
+  if(!dirMiss.length){ el.innerHTML=`<div class="tiny muted">方向のミス（スライス・フック等）の記録がありません。</div>`; return; }
+  const byClub={};
+  dirMiss.forEach(m=>{ if(!m.club)return; const c=byClub[m.club]=byClub[m.club]||{L:0,R:0}; c[dirOf(m.flight)]++; });
+  const entries=Object.entries(byClub).sort((a,b)=>(b[1].L+b[1].R)-(a[1].L+a[1].R));
+  if(!entries.length){ el.innerHTML=`<div class="tiny muted">クラブ別の方向ミスがありません。</div>`; return; }
+  const max=Math.max(...entries.map(([,v])=>Math.max(v.L,v.R)));
+  el.innerHTML = entries.map(([c,v])=>`
+    <div class="div-row">
+      <div class="div-n l">${v.L||""}</div>
+      <div class="div-l"><div class="fill" style="width:${(v.L/max*100).toFixed(1)}%"></div></div>
+      <div class="div-r"><div class="fill" style="width:${(v.R/max*100).toFixed(1)}%"></div></div>
+      <div class="div-n r">${v.R||""}</div>
+    </div>
+    <div class="div-row" style="margin-top:-4px;margin-bottom:9px">
+      <div></div><div class="div-lab l" style="grid-column:2 / 3;font-size:12.5px;font-weight:800">${esc(c)}</div><div></div><div></div>
+    </div>`).join("") +
+    `<div class="legend"><span><i style="background:var(--sky)"></i>左へのミス</span><span><i style="background:var(--flag)"></i>右へのミス</span></div>`;
+}
+
+function effectStats(rounds, avg){
+  const themes={};
+  rounds.forEach(r=>{
+    const scored = r.total!=null;
+    r.focus.forEach(f=>{
+      const t=themes[f.theme]=themes[f.theme]||{name:f.theme,count:0,marks:{"◎":0,"○":0,"△":0,"×":0},scores:[]};
+      t.count++;
+      if(f.effect && t.marks[f.effect]!=null) t.marks[f.effect]++;
+      if(scored) t.scores.push(r.total);
+    });
+  });
+  return Object.values(themes).map(t=>{
+    const ta = t.scores.length ? t.scores.reduce((a,b)=>a+b,0)/t.scores.length : null;
+    t.themeAvg = ta;
+    t.delta = (ta!=null && avg!=null) ? (ta-avg) : null; // 負なら平均より良い
+    return t;
+  }).sort((a,b)=>b.count-a.count);
+}
+function renderEffect(el, rounds, avg){
+  const stats=effectStats(rounds, avg);
+  if(!stats.length){ el.innerHTML=`<div class="tiny muted">「気をつけたこと」を記録すると効果を検証できます。</div>`; return; }
+  el.innerHTML = stats.map(t=>{
+    const marks = ["◎","○","△","×"].map(k=>t.marks[k]?`${k}${t.marks[k]}`:"").filter(Boolean).join(" ") || "評価なし";
+    let delta="";
+    if(t.delta!=null){
+      const good=t.delta<0;
+      delta=`<span class="eff-delta ${good?"delta-good":"delta-bad"}">${good?"▼":"▲"}${Math.abs(t.delta).toFixed(1)}打 ${good?"良":"悪"}</span>`;
+    }
+    return `<div class="eff-item">
+      <div class="eff-head"><span class="eff-name">${esc(t.name)}</span>${delta}</div>
+      <div class="eff-bars">
+        <span class="eff-marks">${marks}</span>
+        <span class="eff-use">${t.count}ラウンドで意識${t.themeAvg!=null?` ・ 平均${t.themeAvg.toFixed(1)}打`:""}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ============================================================
+   データ管理
+============================================================ */
+function renderData(m){
+  m.innerHTML = `
+    <p class="eyebrow">データ管理</p>
+
+    <div class="card">
+      <h2 class="blk">保存状態の診断</h2>
+      <div id="diag" class="tiny muted">確認中…</div>
+      <button class="btn ghost sm" id="retest" style="margin-top:10px">もう一度テストする</button>
+    </div>
+
+    <div class="card">
+      <h2 class="blk">バックアップ（書き出し）</h2>
+      <p class="section-note">記録をJSONで保存します。端末移行や消失に備え、数ラウンドごとの保存を推奨します。</p>
+      <div class="row">
+        <button class="btn primary" id="export">ファイルに書き出す</button>
+        <button class="btn ghost" id="export-copy">クリップボードにコピー</button>
+      </div>
+      <p class="tiny muted" id="copy-msg" style="margin-top:8px">スマホではコピーしてメモアプリ等に貼っておくのが確実です。</p>
+    </div>
+
+    <div class="card">
+      <h2 class="blk">復元（読み込み）</h2>
+      <p class="section-note">書き出したデータを読み込みます。既存の記録に追加されます（同じ記録は重複しません）。</p>
+      <input type="file" id="import-file" accept="application/json,.json" style="margin-bottom:8px">
+      <p class="tiny muted" style="margin:2px 0 8px">またはJSONを貼り付け：</p>
+      <textarea id="import-paste" placeholder='{"rounds":[...],"notes":[...]}' style="min-height:70px;font-family:var(--mono);font-size:12px"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="import-merge">追加で読み込む</button>
+        <button class="btn ghost" id="import-replace">置き換えて読み込む</button>
+      </div>
+      <div id="import-msg" class="tiny muted" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="blk">記録の状況</h2>
+      <p class="section-note">ラウンド：${state.rounds.length}件 ／ 練習メモ：${state.notes.length}件 ／ テーマ：${state.themes.length}件 ／ クラブ：${state.clubs.length}件</p>
+      <p class="tiny muted">テーマは記録時・練習メモ作成時に新規入力すると自動で追加されます。</p>
+    </div>
+
+    <div class="card">
+      <h2 class="blk" style="color:var(--flag)">全データ削除</h2>
+      <p class="section-note">すべての記録を消去します。取り消せません。</p>
+      <button class="btn danger" id="clear-all">すべて削除する</button>
+    </div>
+  `;
+
+  // --- 診断 ---
+  const runDiag = async()=>{
+    const d = $("#diag"); d.textContent="確認中…";
+    await testPersist();
+    updateStatus();
+    if(persistState==="ok"){
+      d.innerHTML = `<span style="color:var(--fairway-deep);font-weight:800">✓ 保存は有効です。</span> 保存先：${backendLabel()}。入力すると自動でここに記録され、閉じても残ります。`;
+    }else{
+      d.innerHTML = `<span style="color:var(--flag);font-weight:800">✕ この画面では自動保存が働きません。</span><br>
+        端末の保存領域（localStorage／window.storage）が両方とも使えない状態です。
+        プライベートブラウズや一部の埋め込み表示で起こり得ます。<br>
+        <b>対策：</b>下の［クリップボードにコピー］でこまめに控え、次回は貼り付けから復元してください。
+        HTMLファイルを端末に保存して開き直すと、自動保存（localStorage）が有効になることが多いです。`;
+    }
+  };
+  runDiag();
+  $("#retest").onclick = runDiag;
+
+  // --- 書き出し ---
+  const buildJSON = ()=>JSON.stringify({version:2,exportedAt:new Date().toISOString(),rounds:state.rounds,themes:state.themes,clubs:state.clubs,notes:state.notes},null,2);
+  $("#export").onclick = ()=>{
+    const blob=new Blob([buildJSON()],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=`golf-log-${new Date().toISOString().slice(0,10)}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+  $("#export-copy").onclick = async()=>{
+    const txt=buildJSON();
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(txt); }
+      else{ const ta=$("#import-paste"); ta.value=txt; ta.select(); document.execCommand("copy"); }
+      $("#copy-msg").innerHTML="<b style='color:var(--fairway-deep)'>コピーしました。</b>メモアプリ等に貼って保管してください。";
+    }catch(e){
+      const ta=$("#import-paste"); ta.value=txt;
+      $("#copy-msg").textContent="自動コピーできませんでした。下の欄に出力したので手動でコピーしてください。";
+    }
+  };
+
+  // --- 読み込み ---
+  const applyImport = async(data,replace)=>{
+    if(!Array.isArray(data.rounds)) throw new Error("形式が不正です");
+    if(replace){ state.rounds=data.rounds; state.notes=Array.isArray(data.notes)?data.notes:[]; }
+    else{
+      const ids=new Set(state.rounds.map(r=>r.id));
+      data.rounds.forEach(r=>{ if(!ids.has(r.id)) state.rounds.push(r); });
+      if(Array.isArray(data.notes)){
+        const nids=new Set(state.notes.map(n=>n.id));
+        data.notes.forEach(n=>{ if(!nids.has(n.id)) state.notes.push(n); });
+      }
+    }
+    if(Array.isArray(data.themes)) data.themes.forEach(t=>{ if(!state.themes.includes(t)) state.themes.push(t); });
+    await saveRounds(); await saveThemes(); await saveNotes();
+    $("#import-msg").innerHTML=`<b style="color:var(--fairway-deep)">読み込み完了：</b>ラウンド${data.rounds.length}件${Array.isArray(data.notes)?` / 練習メモ${data.notes.length}件`:""}`;
+    updateStatus();
+  };
+  const doImport = async(replace)=>{
+    try{
+      const paste=$("#import-paste").value.trim();
+      let data;
+      if(paste){ data=JSON.parse(paste); }
+      else{
+        const f=$("#import-file").files[0];
+        if(!f){ $("#import-msg").textContent="ファイルを選ぶか、JSONを貼り付けてください。"; return; }
+        data=JSON.parse(await f.text());
+      }
+      await applyImport(data,replace);
+    }catch(e){ $("#import-msg").textContent="読み込みに失敗しました："+e.message; }
+  };
+  $("#import-merge").onclick = ()=>doImport(false);
+  $("#import-replace").onclick = ()=>{ if(confirm("現在のデータを置き換えますか？")) doImport(true); };
+
+  $("#clear-all").onclick = async()=>{
+    if(!confirm("本当にすべての記録を削除しますか？（練習メモも含みます）")) return;
+    if(!confirm("この操作は取り消せません。よろしいですか？")) return;
+    state.rounds=[]; state.notes=[]; await saveRounds(); await saveNotes(); alert("削除しました。"); setView("history");
+  };
+}
+
+/* ============================================================
+   共通
+============================================================ */
+function emptyBlock(title,body,view,btn){
+  return `<div class="empty"><div class="big">⛳</div><h2 class="blk">${title}</h2><p class="muted">${body}</p><button class="btn primary" data-goto="${view}">${btn}</button></div>`;
+}
+function bindEmpty(m){
+  const b=m.querySelector("[data-goto]"); if(b) b.onclick=()=>setView(b.dataset.goto);
+}
+
+/* ============================================================
+   起動
+============================================================ */
+(async function init(){
+  await initBackend();
+  await loadState();
+  render();
+})();
+</script>
+</body>
+</html>
